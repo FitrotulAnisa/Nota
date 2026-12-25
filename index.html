@@ -6,10 +6,10 @@
   <title>Rekap Timbangan Bebek</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="min-h-screen bg-[#b3b7ba] flex justify-center items-start p-2 sm:p-6">
+<body class="min-h-screen bg-white flex justify-center items-start p-2 sm:p-6">
 
   <!-- Bingkai luar & latar biru muda -->
-  <div class="w-full max-w-lg bg-[#a7f3fc] border-[8px] sm:border-[10px] border-[#818cf8] p-2.5 sm:p-5 select-none shadow-md">
+  <div class="w-full max-w-lg bg-white border-[8px] sm:border-[10px] border-blue-400 p-2.5 sm:p-5 select-none shadow-md">
 
     <!-- Info Atas -->
     <div class="border-2 border-[#3b82f6] rounded-2xl px-2.5 sm:px-3.5 py-2 sm:py-2.5 space-y-1 sm:space-y-1.5 text-xs sm:text-base text-slate-900">
@@ -254,13 +254,13 @@
       </div>
     </div>
 
-    <!-- Pengaturan Keranjang & Berat Keranjang /buah -->
+    <!-- Pengaturan Keranjang (Otomatis dari jumlah baris terisi) & Berat Keranjang /buah -->
     <div class="mt-3 w-full sm:w-3/4 border-2 border-[#3b82f6] rounded-xl px-2.5 sm:px-3 py-1.5 space-y-1.5 text-xs sm:text-sm text-slate-900">
       <div class="grid grid-cols-[105px_10px_1fr_auto] sm:grid-cols-[120px_10px_1fr_auto] items-center gap-1 sm:gap-1.5">
-        <label for="jumlahKeranjang">Keranjang</label>
+        <span>Keranjang</span>
         <span class="text-center">:</span>
-        <input id="jumlahKeranjang" type="number" min="0" step="1" value="0"
-          class="w-full bg-transparent border-b border-dashed border-[#3b82f6]/70 focus:border-[#2563eb] focus:outline-none text-right font-medium px-1" />
+        <span id="jumlahKeranjang"
+          class="w-full border-b border-dashed border-[#3b82f6]/70 text-right font-bold px-1">0</span>
         <span class="shrink-0">/buah</span>
       </div>
       <div class="grid grid-cols-[105px_10px_1fr_auto] sm:grid-cols-[120px_10px_1fr_auto] items-center gap-1 sm:gap-1.5">
@@ -302,28 +302,26 @@
     function hitungSemua() {
       let jumlahEk = 0;
       let totalBeratKotor = 0;
+      let jumlahKeranjang = 0;
 
-      inputsEk.forEach((inp) => {
-        const val = parseFloat(inp.value);
-        if (!Number.isNaN(val) && val > 0) {
-          jumlahEk += val;
-        }
-      });
+      for (let i = 0; i < inputsEk.length; i++) {
+        const valEk = parseFloat(inputsEk[i].value);
+        const valKg = parseFloat(inputsKg[i].value);
 
-      inputsKg.forEach((inp) => {
-        const val = parseFloat(inp.value);
-        if (!Number.isNaN(val) && val > 0) {
-          totalBeratKotor += val;
-        }
-      });
+        const adaEk = !Number.isNaN(valEk) && valEk > 0;
+        const adaKg = !Number.isNaN(valKg) && valKg > 0;
 
-      const jmlKeranjang = parseFloat(document.getElementById("jumlahKeranjang").value) || 0;
+        if (adaEk) jumlahEk += valEk;
+        if (adaKg) totalBeratKotor += valKg;
+        if (adaEk || adaKg) jumlahKeranjang += 1;
+      }
+
       const beratPerKeranjang = parseFloat(document.getElementById("beratPerKeranjang").value) || 0;
-
-      const totalBeratKeranjang = jmlKeranjang * beratPerKeranjang;
+      const totalBeratKeranjang = jumlahKeranjang * beratPerKeranjang;
       const beratBersih = Math.max(0, totalBeratKotor - totalBeratKeranjang);
       const beratRata = jumlahEk > 0 ? beratBersih / jumlahEk : 0;
 
+      document.getElementById("jumlahKeranjang").textContent = jumlahKeranjang.toString();
       document.getElementById("jumlahEk").textContent = formatAngka(jumlahEk);
       document.getElementById("jumlahKg").textContent = formatAngka(totalBeratKotor);
 
@@ -335,10 +333,8 @@
 
     inputsEk.forEach((inp) => inp.addEventListener("input", hitungSemua));
     inputsKg.forEach((inp) => inp.addEventListener("input", hitungSemua));
-    document.getElementById("jumlahKeranjang").addEventListener("input", hitungSemua);
     document.getElementById("beratPerKeranjang").addEventListener("input", hitungSemua);
 
-    // Pop-up Konfirmasi Refresh ("yakin refresh" + OK / Cancel)
     const modalRefresh = document.getElementById("modalRefresh");
     const btnOkRefresh = document.getElementById("btnOkRefresh");
     const btnCancelRefresh = document.getElementById("btnCancelRefresh");
@@ -364,7 +360,6 @@
       }
     });
 
-    // Jaga-jaga jika di-refresh lewat tombol browser atau tarik layar di HP
     window.addEventListener("beforeunload", (e) => {
       if (!izinkanReload) {
         e.preventDefault();
